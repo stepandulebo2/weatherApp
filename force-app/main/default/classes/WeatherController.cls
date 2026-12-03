@@ -1,0 +1,99 @@
+public with sharing class WeatherController {
+
+    private static final String BASE_URL = 'https://api.weather.gov/gridpoints/';
+
+    public class LocationWeather {
+        @AuraEnabled public String id;
+        @AuraEnabled public String location;
+        @AuraEnabled public String temperatureDisplay;
+        @AuraEnabled public String precipitationDisplay;
+    }
+
+    private class WeatherApiResponse {
+        public Properties properties;
+    }
+
+    private class Properties {
+        public List<Period> periods;
+    }
+
+    private class Period {
+        public Integer temperature;
+        public String temperatureUnit;
+        public ProbabilityOfPrecipitation probabilityOfPrecipitation;
+    }
+
+    private class ProbabilityOfPrecipitation {
+        public Integer value;
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<LocationWeather> getLocationsWeather() {
+        List<LocationWeather> results = new List<LocationWeather>();
+
+        List<IPWS_Weather_Location__mdt> locations = [
+            SELECT Id, Label, NWS_Office__c, NWS_Coordinates__c
+            FROM IPWS_Weather_Location__mdt
+            ORDER BY Label ASC
+        ];
+
+        if (locations.isEmpty()) {
+            throw new AuraHandledException('No weather locations configured.');
+        }
+
+        Http http = new Http();
+
+        for (IPWS_Weather_Location__mdt loc : locations) {
+            String endpoint = BASE_URL + loc.NWS_Office__c + '/' + loc.NWS_Coordinates__c + '/forecast/hourly';
+
+            HttpRequest req = new HttpRequest();
+            req.setEndpoint(endpoint);
+            req.setMethod('GET');
+            req.setHeader('User-Agent', '(MySalesforceWeatherApp, contact@example.com)');
+            req.setHeader('Accept', 'application/geo+json');
+
+            HttpResponse res = http.send(req);
+
+            if (res.getStatusCode() != 200) {
+                throw new AuraHandledException('API error for ' + loc.Label + ': ' + res.getStatusCode());
+            }
+
+            WeatherApiResponse parsed = (WeatherApiResponse) JSON.deserialize(
+                res.getBody(),
+                WeatherApiResponse.class
+            );
+
+            List<Period> periods = parsed?.properties?.periods;
+            if (periods == null || periods.isEmpty()) {
+                throw new AuraHandledException('Empty forecast for ' + loc.Label);
+            }
+
+            Integer minTemp = periods[0].temperature;
+            Integer maxTemp = periods[0].temperature;
+            String unit = periods[0].temperatureUnit;
+            Integer maxPrecip = 0;
+
+            for (Period p : periods) {
+                if (p.temperature != null) {
+                    if (p.temperature < minTemp) minTemp = p.temperature;
+                    if (p.temperature > maxTemp) maxTemp = p.temperature;
+                }
+                if (p.probabilityOfPrecipitation != null && p.probabilityOfPrecipitation.value != null) {
+                    if (p.probabilityOfPrecipitation.value > maxPrecip) {
+                        maxPrecip = p.probabilityOfPrecipitation.value;
+                    }
+                }
+            }
+
+            LocationWeather row = new LocationWeather();
+            row.id = loc.Id;
+            row.location = loc.Label;
+            row.temperatureDisplay = maxTemp + '/' + minTemp + ' °' + unit;
+            row.precipitationDisplay = maxPrecip + '%';
+
+            results.add(row);
+        }
+
+        return results;
+    }
+}
