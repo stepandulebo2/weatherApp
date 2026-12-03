@@ -1,11 +1,36 @@
 <template>
-    <lightning-card title="Список контактов">
-        <lightning-datatable
-          key-field="id"
-          data={data}
-          columns={columns}
-          hide-checkbox-column
-        ></lightning-datatable>
+    <lightning-card title="Прогноз погоды (Вашингтон)" icon-name="utility:dayview">
+        <div class="slds-p-around_medium">
+            
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative" style="height: 3rem;">
+                    <lightning-spinner alternative-text="Загрузка погоды..." size="small"></lightning-spinner>
+                </div>
+            </template>
 
+            <template lwc:if={weatherData}>
+                <div class="slds-grid slds-gutters slds-text-align_center">
+                    <div class="slds-col slds-box slds-m-horizontal_x-small">
+                        <p class="slds-text-title_caps slds-text-color_weak">Мин. температура</p>
+                        <p class="slds-text-heading_large slds-m-top_x-small">
+                            {weatherData.minTemp}°{weatherData.unit}
+                        </p>
+                    </div>
+                    <div class="slds-col slds-box slds-m-horizontal_x-small">
+                        <p class="slds-text-title_caps slds-text-color_weak">Макс. температура</p>
+                        <p class="slds-text-heading_large slds-m-top_x-small">
+                            {weatherData.maxTemp}°{weatherData.unit}
+                        </p>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error">
+                    <p>{errorMessage}</p>
+                </div>
+            </template>
+
+        </div>
     </lightning-card>
 </template>
