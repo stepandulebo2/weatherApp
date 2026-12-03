@@ -1,22 +1,23 @@
 import { LightningElement, wire } from 'lwc';
-import getWeatherSummary from '@salesforce/apex/WeatherController.getWeatherSummary';
+import getLocationsWeather from '@salesforce/apex/WeatherController.getLocationsWeather';
 
 export default class Weather extends LightningElement {
-    weatherData;
-    errorMessage;
+    locationsData;
+    hasError = false;
 
-    @wire(getWeatherSummary)
+    @wire(getLocationsWeather)
     wiredWeather({ error, data }) {
         if (data) {
-            this.weatherData = data;
-            this.errorMessage = undefined;
+            this.locationsData = data;
+            this.hasError = false;
         } else if (error) {
-            this.weatherData = undefined;
-            this.errorMessage = error.body ? error.body.message : 'Неизвестная ошибка при загрузке погоды';
+            this.locationsData = undefined;
+            this.hasError = true;
+            console.error('Weather API error:', error);
         }
     }
 
     get isLoading() {
-        return !this.weatherData && !this.errorMessage;
+        return !this.locationsData && !this.hasError;
     }
 }

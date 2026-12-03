@@ -1,36 +1,52 @@
 <template>
-    <lightning-card title="Прогноз погоды (Вашингтон)" icon-name="utility:dayview">
-        <div class="slds-p-around_medium">
-            
-            <template lwc:if={isLoading}>
-                <div class="slds-is-relative" style="height: 3rem;">
-                    <lightning-spinner alternative-text="Загрузка погоды..." size="small"></lightning-spinner>
-                </div>
-            </template>
+    <div class="weather-container slds-p-around_medium">
+        <h2 class="weather-title slds-m-bottom_small">Weather</h2>
 
-            <template lwc:if={weatherData}>
-                <div class="slds-grid slds-gutters slds-text-align_center">
-                    <div class="slds-col slds-box slds-m-horizontal_x-small">
-                        <p class="slds-text-title_caps slds-text-color_weak">Мин. температура</p>
-                        <p class="slds-text-heading_large slds-m-top_x-small">
-                            {weatherData.minTemp}°{weatherData.unit}
-                        </p>
-                    </div>
-                    <div class="slds-col slds-box slds-m-horizontal_x-small">
-                        <p class="slds-text-title_caps slds-text-color_weak">Макс. температура</p>
-                        <p class="slds-text-heading_large slds-m-top_x-small">
-                            {weatherData.maxTemp}°{weatherData.unit}
-                        </p>
-                    </div>
-                </div>
-            </template>
+        <template lwc:if={isLoading}>
+            <div class="spinner-container slds-is-relative">
+                <lightning-spinner alternative-text="Loading weather..." size="medium"></lightning-spinner>
+            </div>
+        </template>
 
-            <template lwc:if={errorMessage}>
-                <div class="slds-text-color_error">
-                    <p>{errorMessage}</p>
-                </div>
-            </template>
+        <template lwc:if={hasError}>
+            <div class="slds-box slds-theme_default slds-text-align_center slds-p-around_medium">
+                <p class="slds-text-color_error slds-text-heading_small">service currently unavailable</p>
+            </div>
+        </template>
 
-        </div>
-    </lightning-card>
+        <template lwc:if={locationsData}>
+            <div class="table-wrapper">
+                <table class="slds-table slds-table_cell-buffer slds-table_bordered weather-table">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th scope="col">
+                                <div class="slds-truncate" title="LOCATION">LOCATION</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="TEMPERATURE">TEMPERATURE</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="PRECIPITATION">PRECIPITATION</div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={locationsData} for:item="row">
+                            <tr key={row.id}>
+                                <td>
+                                    <div class="slds-truncate">{row.location}</div>
+                                </td>
+                                <td>
+                                    <div class="slds-truncate">{row.temperatureDisplay}</div>
+                                </td>
+                                <td>
+                                    <div class="slds-truncate">{row.precipitationDisplay}</div>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+    </div>
 </template>
