@@ -1,5 +1,6 @@
 
-import { LightningElement } from 'lwc';
+import { LightningElement, wire } from 'lwc';
+import getDailyWeather from '@salesforce/apex/OpenMeteoService.getDailyWeather';
 
 export default class UserLocationMap extends LightningElement {
     mapMarkers = [];
@@ -7,6 +8,27 @@ export default class UserLocationMap extends LightningElement {
     isLoading = false;
     errorMessage = '';
     hasUserResponded = false;
+
+    latitudeTablo;
+    longitudeTablo;
+
+    weather;
+    errorMessageTablo;
+    isLoadingTablo = true;
+
+
+
+    @wire(getDailyWeather, { latitude: '$latitudeTablo', longitude: '$longitudeTablo' })
+        wiredWeather({ error, data }) {
+            this.isLoadingTablo = false;
+            if (data) {
+                this.weather = data;
+                this.errorMessageTablo = undefined;
+            } else if (error) {
+                this.errorMessageTablo = error.body ? error.body.message : error.message;
+                this.weather = undefined;
+            }
+        }
 
     handleAllow() {
         this.hasUserResponded = true;
@@ -17,6 +39,8 @@ export default class UserLocationMap extends LightningElement {
         this.hasUserResponded = true;
         this.errorMessage = 'Location access was declined.';
     }
+
+    
 
     async detectLocation() {
         this.isLoading = true;
@@ -29,9 +53,14 @@ export default class UserLocationMap extends LightningElement {
             }
 
             const data = await response.json();
+
             if (!data.success) {
                 throw new Error(data.message || 'Could not detect location');
             }
+
+            this.latitudeTablo = data.latitude;
+            this.longitudeTablo = data.longitude;
+            this.isLoadingTablo = true;
 
             this.mapMarkers = [
                 {
