@@ -60,9 +60,11 @@ public with sharing class OpenMeteoService {
         public List<Integer> weather_code;
     }
 
+    @AuraEnabled(cacheable=true)
     public static WeatherResult getDailyWeather(Decimal latitude, Decimal longitude) {
-        if (latitude == null || longitude == null) {
-            throw new IllegalArgumentException('Latitude and longitude cannot be null.');
+        try {
+           if (latitude == null || longitude == null) {
+           throw new IllegalArgumentException('Latitude and longitude cannot be null.');
         }
 
         String endpoint = BASE_URL
@@ -102,6 +104,11 @@ public with sharing class OpenMeteoService {
         result.timezone = parsed.timezone;
 
         return result;
+
+            
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
     }
 
     public static String getWeatherDescription(Integer code) {
