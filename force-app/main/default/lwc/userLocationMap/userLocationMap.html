@@ -1,0 +1,22 @@
+<template>
+    <lightning-card title="My Location Map" icon-name="standard:location">
+        <div class="slds-p-around_medium">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Detecting location..." size="medium"></lightning-spinner>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-align_absolute-center">
+                    {errorMessage}
+                </div>
+            </template>
+
+            <template lwc:if={hasMarkers}>
+                <lightning-map
+                    map-markers={mapMarkers}
+                    zoom-level={zoomLevel}>
+                </lightning-map>
+            </template>
+        </div>
+    </lightning-card>
+</template>
