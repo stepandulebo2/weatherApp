@@ -1,6 +1,6 @@
 public with sharing class OpenMeteoService {
 
-    private static final String BASE_URL = 'https://api.open-meteo.com/v1/forecast';
+    private static final String BASE_URL = 'callout:Open_Meteo_API/v1/forecast';
 
     private static final Map<Integer, String> WEATHER_CODES = new Map<Integer, String>{
         0 => 'Clear sky',
