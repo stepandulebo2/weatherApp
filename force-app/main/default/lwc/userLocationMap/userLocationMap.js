@@ -1,13 +1,21 @@
+
 import { LightningElement } from 'lwc';
 
 export default class UserLocationMap extends LightningElement {
     mapMarkers = [];
     zoomLevel = 10;
-    isLoading = true;
+    isLoading = false;
     errorMessage = '';
+    hasUserResponded = false;
 
-    connectedCallback() {
+    handleAllow() {
+        this.hasUserResponded = true;
         this.detectLocation();
+    }
+
+    handleDecline() {
+        this.hasUserResponded = true;
+        this.errorMessage = 'Location access was declined.';
     }
 
     async detectLocation() {
@@ -42,7 +50,20 @@ export default class UserLocationMap extends LightningElement {
         }
     }
 
+    get showPermissionPrompt() {
+        return !this.hasUserResponded && !this.isLoading;
+    }
+
     get hasMarkers() {
         return this.mapMarkers.length > 0;
     }
+
+     get markerTitle(){
+        return this.mapMarkers[0]? this.mapMarkers[0].title : '';
+    }
+
+    get markerDescription(){
+        return this.mapMarkers[0]? this.mapMarkers[0].description : '';
+    }
+
 }

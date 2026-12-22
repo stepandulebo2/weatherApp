@@ -1,0 +1,10 @@
+:host {
+    display: block;
+    max-width: 600px; 
+    margin: 0 auto;   
+}
+
+.map-container {
+    width: 100%;
+    height: auto;
+}
