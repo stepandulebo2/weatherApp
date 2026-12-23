@@ -7,10 +7,17 @@ public with sharing class WeatherController {
         @AuraEnabled public String location;
         @AuraEnabled public String temperatureDisplay;
         @AuraEnabled public String precipitationDisplay;
+        @AuraEnabled public Decimal latitude;
+        @AuraEnabled public Decimal longitude;
     }
 
     private class WeatherApiResponse {
+        public Geometry geometry;
         public Properties properties;
+    }
+    
+    private class Geometry {
+        public List<List<List<Decimal>>> coordinates;
     }
 
     private class Properties {
@@ -63,6 +70,8 @@ public with sharing class WeatherController {
                 WeatherApiResponse.class
             );
 
+           
+
             List<Period> periods = parsed?.properties?.periods;
             if (periods == null || periods.isEmpty()) {
                 throw new AuraHandledException('Empty forecast for ' + loc.Label);
@@ -90,6 +99,19 @@ public with sharing class WeatherController {
             row.location = loc.Label;
             row.temperatureDisplay = maxTemp + '/' + minTemp + ' °' + unit;
             row.precipitationDisplay = maxPrecip + '%';
+
+
+             if (parsed.geometry != null 
+                && parsed.geometry.coordinates != null 
+                && !parsed.geometry.coordinates.isEmpty() 
+                && !parsed.geometry.coordinates[0].isEmpty()) {
+
+                List<Decimal> firstPoint = parsed.geometry.coordinates[0][0];
+                if (firstPoint.size() >= 2) {
+                    row.longitude = firstPoint[0]; 
+                    row.latitude = firstPoint[1];  
+                }
+            }
 
             results.add(row);
         }
