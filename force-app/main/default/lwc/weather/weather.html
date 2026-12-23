@@ -16,51 +16,13 @@
 
         <template lwc:if={locationsData}>
             <div class="table-wrapper">
-                <table class="slds-table slds-table_cell-buffer slds-table_bordered weather-table">
-                    <thead>
-                        <tr class="slds-line-height_reset">
-                            <th scope="col" style="width: 3rem;">
-                                <div class="slds-truncate" title="Map"></div>
-                            </th>
-                            <th scope="col">
-                                <div class="slds-truncate" title="LOCATION">LOCATION</div>
-                            </th>
-                            <th scope="col">
-                                <div class="slds-truncate" title="TEMPERATURE">TEMPERATURE</div>
-                            </th>
-                            <th scope="col">
-                                <div class="slds-truncate" title="PRECIPITATION">PRECIPITATION</div>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <template for:each={locationsData} for:item="row">
-                            <tr key={row.id}>
-                                <td>
-                                    <lightning-button-icon
-                                        icon-name="utility:checkin"
-                                        alternative-text="Show on map"
-                                        title="Show on map"
-                                        variant="border-filled"
-                                        data-lat={row.latitude}
-                                        data-lng={row.longitude}
-                                        data-title={row.location}
-                                        onclick={handleSelectLocation}>
-                                    </lightning-button-icon>
-                                </td>
-                                <td>
-                                    <div class="slds-truncate">{row.location}</div>
-                                </td>
-                                <td>
-                                    <div class="slds-truncate">{row.temperatureDisplay}</div>
-                                </td>
-                                <td>
-                                    <div class="slds-truncate">{row.precipitationDisplay}</div>
-                                </td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
+                <lightning-datatable
+                    key-field="id"
+                    data={locationsData}
+                    columns={columns}
+                    hide-checkbox-column
+                    onrowaction={handleRowAction}>
+                </lightning-datatable>
             </div>
         </template>
     </div>

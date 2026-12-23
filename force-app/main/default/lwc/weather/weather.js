@@ -3,7 +3,25 @@ import { publish, MessageContext } from 'lightning/messageService';
 import LOCATION_CHANNEL from '@salesforce/messageChannel/LocationSelected__c';
 import getLocationsWeather from '@salesforce/apex/WeatherController.getLocationsWeather';
 
+const COLUMNS = [
+    {
+        type: 'button-icon',
+        fixedWidth: 50,
+        typeAttributes: {
+            iconName: 'utility:checkin',
+            name: 'show_on_map',
+            title: 'Show on map',
+            alternativeText: 'Show on map',
+            variant: 'border-filled'
+        }
+    },
+    { label: 'LOCATION', fieldName: 'location', type: 'text' },
+    { label: 'TEMPERATURE', fieldName: 'temperatureDisplay', type: 'text' },
+    { label: 'PRECIPITATION', fieldName: 'precipitationDisplay', type: 'text' }
+];
+
 export default class Weather extends LightningElement {
+    columns = COLUMNS;
     locationsData;
     hasError = false;
 
@@ -22,18 +40,19 @@ export default class Weather extends LightningElement {
         }
     }
 
-    handleSelectLocation(event) {
-        const lat = parseFloat(event.currentTarget.dataset.lat);
-        const lng = parseFloat(event.currentTarget.dataset.lng);
-        const title = event.currentTarget.dataset.title;
+    handleRowAction(event) {
+        const actionName = event.detail.action.name;
+        const row = event.detail.row;
 
-        const payload = {
-            latitude: lat,
-            longitude: lng,
-            title: title
-        };
+        if (actionName === 'show_on_map') {
+            const payload = {
+                latitude: parseFloat(row.latitude),
+                longitude: parseFloat(row.longitude),
+                title: row.location
+            };
 
-        publish(this.messageContext, LOCATION_CHANNEL, payload);
+            publish(this.messageContext, LOCATION_CHANNEL, payload);
+        }
     }
 
     get isLoading() {
