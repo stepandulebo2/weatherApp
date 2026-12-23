@@ -51,69 +51,83 @@ public with sharing class WeatherController {
         Http http = new Http();
 
         for (IPWS_Weather_Location__mdt loc : locations) {
-            String endpoint = BASE_URL + loc.NWS_Office__c + '/' + loc.NWS_Coordinates__c + '/forecast/hourly';
-
-            HttpRequest req = new HttpRequest();
-            req.setEndpoint(endpoint);
-            req.setMethod('GET');
-            req.setHeader('User-Agent', '(MySalesforceWeatherApp, contact@example.com)');
-            req.setHeader('Accept', 'application/geo+json');
-
-            HttpResponse res = http.send(req);
-
-            if (res.getStatusCode() != 200) {
-                throw new AuraHandledException('API error for ' + loc.Label + ': ' + res.getStatusCode());
-            }
-
-            WeatherApiResponse parsed = (WeatherApiResponse) JSON.deserialize(
-                res.getBody(),
-                WeatherApiResponse.class
-            );
-
-           
-
-            List<Period> periods = parsed?.properties?.periods;
-            if (periods == null || periods.isEmpty()) {
-                throw new AuraHandledException('Empty forecast for ' + loc.Label);
-            }
-
-            Integer minTemp = periods[0].temperature;
-            Integer maxTemp = periods[0].temperature;
-            String unit = periods[0].temperatureUnit;
-            Integer maxPrecip = 0;
-
-            for (Period p : periods) {
-                if (p.temperature != null) {
-                    if (p.temperature < minTemp) minTemp = p.temperature;
-                    if (p.temperature > maxTemp) maxTemp = p.temperature;
+            try {
+                
+                if (String.isBlank(loc.NWS_Office__c) || String.isBlank(loc.NWS_Coordinates__c)) {
+                    System.debug('Skipping ' + loc.Label + ': missing NWS office or coordinates.');
+                    continue;
                 }
-                if (p.probabilityOfPrecipitation != null && p.probabilityOfPrecipitation.value != null) {
-                    if (p.probabilityOfPrecipitation.value > maxPrecip) {
-                        maxPrecip = p.probabilityOfPrecipitation.value;
+
+                String endpoint = BASE_URL + loc.NWS_Office__c + '/' + loc.NWS_Coordinates__c + '/forecast/hourly';
+
+                HttpRequest req = new HttpRequest();
+                req.setEndpoint(endpoint);
+                req.setMethod('GET');
+                req.setHeader('User-Agent', '(MySalesforceWeatherApp, contact@example.com)');
+                req.setHeader('Accept', 'application/geo+json');
+
+                HttpResponse res = http.send(req);
+
+                if (res.getStatusCode() != 200) {
+                    System.debug('Skipping ' + loc.Label + ': API returned HTTP ' + res.getStatusCode());
+                    continue;
+                }
+
+                WeatherApiResponse parsed = (WeatherApiResponse) JSON.deserialize(
+                    res.getBody(),
+                    WeatherApiResponse.class
+                );
+
+                List<Period> periods = parsed?.properties?.periods;
+                if (periods == null || periods.isEmpty()) {
+                    System.debug('Skipping ' + loc.Label + ': empty forecast periods.');
+                    continue;
+                }
+
+                Integer minTemp = periods[0].temperature;
+                Integer maxTemp = periods[0].temperature;
+                String unit = periods[0].temperatureUnit;
+                Integer maxPrecip = 0;
+
+                for (Period p : periods) {
+                    if (p.temperature != null) {
+                        if (p.temperature < minTemp) minTemp = p.temperature;
+                        if (p.temperature > maxTemp) maxTemp = p.temperature;
+                    }
+                    if (p.probabilityOfPrecipitation != null && p.probabilityOfPrecipitation.value != null) {
+                        if (p.probabilityOfPrecipitation.value > maxPrecip) {
+                            maxPrecip = p.probabilityOfPrecipitation.value;
+                        }
                     }
                 }
-            }
 
-            LocationWeather row = new LocationWeather();
-            row.id = loc.Id;
-            row.location = loc.Label;
-            row.temperatureDisplay = maxTemp + '/' + minTemp + ' °' + unit;
-            row.precipitationDisplay = maxPrecip + '%';
+                LocationWeather row = new LocationWeather();
+                row.id = loc.Id;
+                row.location = loc.Label;
+                row.temperatureDisplay = maxTemp + '/' + minTemp + ' °' + unit;
+                row.precipitationDisplay = maxPrecip + '%';
 
+                if (parsed.geometry != null
+                    && parsed.geometry.coordinates != null
+                    && !parsed.geometry.coordinates.isEmpty()
+                    && !parsed.geometry.coordinates[0].isEmpty()) {
 
-             if (parsed.geometry != null 
-                && parsed.geometry.coordinates != null 
-                && !parsed.geometry.coordinates.isEmpty() 
-                && !parsed.geometry.coordinates[0].isEmpty()) {
-
-                List<Decimal> firstPoint = parsed.geometry.coordinates[0][0];
-                if (firstPoint.size() >= 2) {
-                    row.longitude = firstPoint[0]; 
-                    row.latitude = firstPoint[1];  
+                    List<Decimal> firstPoint = parsed.geometry.coordinates[0][0];
+                    if (firstPoint.size() >= 2) {
+                        row.longitude = firstPoint[0];
+                        row.latitude = firstPoint[1];
+                    }
                 }
-            }
 
-            results.add(row);
+                results.add(row);
+
+            } catch (Exception e) {
+                System.debug('Error processing location ' + loc.Label + ': ' + e.getMessage());
+            }
+        }
+
+        if (results.isEmpty()) {
+            throw new AuraHandledException('Service currently unavailable.');
         }
 
         return results;
