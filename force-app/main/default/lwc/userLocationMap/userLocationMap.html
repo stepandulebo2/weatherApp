@@ -1,13 +1,19 @@
 <template>
 
-    <lightning-card title="Прогноз погоды" icon-name="utility:weather">
-    <div class="slds-var-p-around_medium slds-is-relative">
+    <lightning-card>
+
+        <p slot="title" class="slds-text-body_regular slds-text-color_default">
+            Прогноз погоды
+        </p>
+
+        <div class="slds-var-p-horizontal_medium slds-var-p-bottom_medium slds-is-relative slds-is-relative">
             
             <template lwc:if={isLoadingTablo}>
                 <lightning-spinner alternative-text="Загрузка..." size="small"></lightning-spinner>
             </template>
 
             <template lwc:if={weather}>
+                 
                 <h2 class="slds-text-heading_large slds-var-m-bottom_xx-small">
                     {weather.temperatureCelsius} °C
                 </h2>
@@ -29,8 +35,6 @@
 
     <lightning-card title="My Location Map" icon-name="standard:location">
 
-
-       
         <lightning-button-icon
             slot="actions"
             icon-name="utility:refresh"
@@ -38,9 +42,13 @@
             title="Обновить локацию"
             onclick={handleRefreshLocation}
             disabled={isLoading}>
-        </lightning-button-icon>      
+        </lightning-button-icon>
 
-        <div class="slds-p-around_medium">
+        <div class="slds-p-around_medium slds-is-relative" style="min-height: 150px;">
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Detecting location..." size="medium"></lightning-spinner>
+            </template>
 
             <template lwc:if={showPermissionPrompt}>
                 <div class="slds-align_absolute-center slds-text-align_center slds-p-vertical_medium">
@@ -68,12 +76,6 @@
                 </div>
             </template>
 
-            <template lwc:if={isLoading}>
-                <div class="slds-is-relative slds-p-vertical_large">
-                    <lightning-spinner alternative-text="Detecting location..." size="medium"></lightning-spinner>
-                </div>
-            </template>
-
             <template lwc:if={errorMessage}>
                 <div class="slds-text-align_center slds-p-vertical_medium">
                     <p class="slds-text-color_error slds-m-bottom_small">{errorMessage}</p>
@@ -91,9 +93,6 @@
                         zoom-level={zoomLevel}>
                     </lightning-map>
                 </div>
-            </template>
-            
-            <template lwc:if={hasMarkers}>
                 <div class="slds-var-p-around_medium">
                     <h2 class="slds-text-heading_small slds-var-m-bottom_xx-small">
                         {markerTitle}
