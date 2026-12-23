@@ -1,5 +1,6 @@
-
 import { LightningElement, wire } from 'lwc';
+import { subscribe, unsubscribe, MessageContext } from 'lightning/messageService';
+import LOCATION_CHANNEL from '@salesforce/messageChannel/LocationSelected__c';
 import getDailyWeather from '@salesforce/apex/OpenMeteoService.getDailyWeather';
 
 export default class UserLocationMap extends LightningElement {
@@ -15,6 +16,55 @@ export default class UserLocationMap extends LightningElement {
     weather;
     errorMessageTablo;
     isLoadingTablo = true;
+
+    subscription = null;
+
+    @wire(MessageContext)
+    messageContext;
+
+    connectedCallback() {
+        this.subscribeToLocationChannel();
+    }
+
+    disconnectedCallback() {
+        if (this.subscription) {
+            unsubscribe(this.subscription);
+            this.subscription = null;
+        }
+    }
+
+    subscribeToLocationChannel() {
+        if (!this.subscription) {
+            this.subscription = subscribe(
+                this.messageContext,
+                LOCATION_CHANNEL,
+                (message) => this.handleLocationMessage(message)
+            );
+        }
+    }
+
+
+    handleLocationMessage(message) {
+        this.hasUserResponded = true; 
+        this.errorMessage = '';
+
+       
+        this.latitudeTablo = message.latitude;
+        this.longitudeTablo = message.longitude;
+        this.isLoadingTablo = true;
+
+      
+        this.mapMarkers = [
+            {
+                location: {
+                    Latitude: message.latitude,
+                    Longitude: message.longitude
+                },
+                title: message.title,
+                description: `Coordinates: ${message.latitude}, ${message.longitude}`
+            }
+        ];
+    }
 
 
 
