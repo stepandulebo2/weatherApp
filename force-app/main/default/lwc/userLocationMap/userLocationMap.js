@@ -40,7 +40,11 @@ export default class UserLocationMap extends LightningElement {
         this.errorMessage = 'Location access was declined.';
     }
 
-    
+    handleRefreshLocation() {
+        this.hasUserResponded = true;
+        this.detectLocation();
+    }
+   
 
     async detectLocation() {
         this.isLoading = true;

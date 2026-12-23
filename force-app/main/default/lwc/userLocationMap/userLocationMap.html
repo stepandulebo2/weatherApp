@@ -29,6 +29,17 @@
 
     <lightning-card title="My Location Map" icon-name="standard:location">
 
+
+       
+        <lightning-button-icon
+            slot="actions"
+            icon-name="utility:refresh"
+            alternative-text="Обновить локацию"
+            title="Обновить локацию"
+            onclick={handleRefreshLocation}
+            disabled={isLoading}>
+        </lightning-button-icon>      
+
         <div class="slds-p-around_medium">
 
             <template lwc:if={showPermissionPrompt}>
