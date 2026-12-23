@@ -1,0 +1,108 @@
+<template>
+
+    <lightning-card>
+
+        <p slot="title" class="slds-text-body_regular slds-text-color_default">
+            Прогноз погоды
+        </p>
+
+        <div class="slds-var-p-horizontal_medium slds-var-p-bottom_medium slds-is-relative slds-is-relative">
+            
+            <template lwc:if={isLoadingTablo}>
+                <lightning-spinner alternative-text="Загрузка..." size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={weather}>
+                 
+                <h2 class="slds-text-heading_large slds-var-m-bottom_xx-small">
+                    {weather.temperatureCelsius} °C
+                </h2>
+                <p class="slds-text-body_regular">
+                    {weather.weatherDescription}
+                </p>
+                <p class="slds-text-body_small slds-text-color_weak slds-var-m-top_x-small">
+                    Часовой пояс: {weather.timezone}
+                </p>
+            </template>
+
+            <template lwc:if={errorMessageTablo}>
+                <p class="slds-text-color_error">{errorMessage}</p>
+            </template>
+
+    </div>
+
+    </lightning-card>
+
+    <lightning-card title="My Location Map" icon-name="standard:location">
+
+        <lightning-button-icon
+            slot="actions"
+            icon-name="utility:refresh"
+            alternative-text="Обновить локацию"
+            title="Обновить локацию"
+            onclick={handleRefreshLocation}
+            disabled={isLoading}>
+        </lightning-button-icon>
+
+        <div class="slds-p-around_medium slds-is-relative" style="min-height: 150px;">
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Detecting location..." size="medium"></lightning-spinner>
+            </template>
+
+            <template lwc:if={showPermissionPrompt}>
+                <div class="slds-align_absolute-center slds-text-align_center slds-p-vertical_medium">
+                    <div>
+                        <lightning-icon
+                            icon-name="utility:location"
+                            size="medium"
+                            class="slds-m-bottom_small">
+                        </lightning-icon>
+                        <p class="slds-m-bottom_medium">
+                            Allow this app to process your IP address to show your current location on the map?
+                        </p>
+                        <lightning-button
+                            variant="neutral"
+                            label="Decline"
+                            onclick={handleDecline}
+                            class="slds-m-right_x-small">
+                        </lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label="Allow"
+                            onclick={handleAllow}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-align_center slds-p-vertical_medium">
+                    <p class="slds-text-color_error slds-m-bottom_small">{errorMessage}</p>
+                    <lightning-button
+                        label="Try Again"
+                        onclick={handleAllow}>
+                    </lightning-button>
+                </div>
+            </template>
+
+            <template lwc:if={hasMarkers}>
+                <div class="map-container">
+                    <lightning-map
+                        map-markers={mapMarkers}
+                        zoom-level={zoomLevel}>
+                    </lightning-map>
+                </div>
+                <div class="slds-var-p-around_medium">
+                    <h2 class="slds-text-heading_small slds-var-m-bottom_xx-small">
+                        {markerTitle}
+                    </h2>
+                    <p class="slds-text-body_regular slds-text-color_weak">
+                        {markerDescription}
+                    </p>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,29 @@
+<template>
+    
+    <lightning-card title="Прогноз погоды" icon-name="utility:weather">
+    <div class="slds-var-p-around_medium slds-is-relative">
+            
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Загрузка..." size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={weather}>
+                <h2 class="slds-text-heading_large slds-var-m-bottom_xx-small">
+                    {weather.temperatureCelsius} °C
+                </h2>
+                <p class="slds-text-body_regular">
+                    {weather.weatherDescription}
+                </p>
+                <p class="slds-text-body_small slds-text-color_weak slds-var-m-top_x-small">
+                    Часовой пояс: {weather.timezone}
+                </p>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <p class="slds-text-color_error">{errorMessage}</p>
+            </template>
+
+    </div>
+
+    </lightning-card>
+</template>
