@@ -1,9 +1,14 @@
 import { LightningElement, wire } from 'lwc';
+import { publish, MessageContext } from 'lightning/messageService';
+import LOCATION_CHANNEL from '@salesforce/messageChannel/LocationSelected__c';
 import getLocationsWeather from '@salesforce/apex/WeatherController.getLocationsWeather';
 
 export default class Weather extends LightningElement {
     locationsData;
     hasError = false;
+
+    @wire(MessageContext)
+    messageContext;
 
     @wire(getLocationsWeather)
     wiredWeather({ error, data }) {
@@ -15,6 +20,20 @@ export default class Weather extends LightningElement {
             this.hasError = true;
             console.error('Weather API error:', error);
         }
+    }
+
+    handleSelectLocation(event) {
+        const lat = parseFloat(event.currentTarget.dataset.lat);
+        const lng = parseFloat(event.currentTarget.dataset.lng);
+        const title = event.currentTarget.dataset.title;
+
+        const payload = {
+            latitude: lat,
+            longitude: lng,
+            title: title
+        };
+
+        publish(this.messageContext, LOCATION_CHANNEL, payload);
     }
 
     get isLoading() {
